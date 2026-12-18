@@ -1,0 +1,9 @@
+{
+  "name": "ondas-del-orteguaza",
+  "private": true,
+  "type": "module",
+  "description": "Web y PWA de Ondas del Orteguaza; las funciones de Netlify usan estas dependencias",
+  "dependencies": {
+    "@netlify/blobs": "^10.7.13"
+  }
+}

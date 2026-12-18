@@ -1,4 +1,7 @@
-# Sitio estático: se publica la raíz del repositorio tal cual, sin paso de compilación
+# La web estática vive en public/; las funciones en netlify/functions (fuera de lo publicado)
 [build]
-  publish = "."
+  publish = "public"
   command = ""
+
+[functions]
+  directory = "netlify/functions"

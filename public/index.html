@@ -1798,6 +1798,43 @@ body.app-shell-mode .fab-container{ bottom:calc(58px + env(safe-area-inset-botto
     initAppShell();
   }
 
+  // ---------- Contador anónimo de iPhone con la app instalada ----------
+  // Solo cuando la app se abre desde la pantalla de inicio de un iPhone/iPad, como mucho
+  // una vez al día. Envía un número al azar creado en el propio aparato: nada personal.
+  function newDeviceId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    b[6] = (b[6] & 0x0f) | 0x40; // versión 4
+    b[8] = (b[8] & 0x3f) | 0x80; // variante
+    const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  }
+
+  function pingIphoneInstall() {
+    try {
+      const today = todayIsoBogota();
+      if (localStorage.getItem('ondasPingDia') === today) return;
+      let id = localStorage.getItem('ondasDispositivo');
+      if (!id) {
+        id = newDeviceId();
+        localStorage.setItem('ondasDispositivo', id);
+      }
+      fetch('/api/iphone-ping', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+        keepalive: true
+      }).then((res) => {
+        // Solo marcamos el día si llegó: sin internet se reintenta en la próxima apertura
+        if (res.ok) localStorage.setItem('ondasPingDia', today);
+      }).catch(() => {});
+    } catch (_) { /* sin almacenamiento (modo privado): no contamos */ }
+  }
+
+  if (isIos && isStandalonePwa()) {
+    pingIphoneInstall();
+  }
+
   // ---------- Ventana de la actividad destacada (al abrir la app instalada) ----------
   // Si content.json marca una actividad con "popup": true (que no haya pasado y tenga afiche),
   // la mostramos 5 segundos al abrir la app y luego queda la emisora.
